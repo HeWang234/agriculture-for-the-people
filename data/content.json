@@ -1,0 +1,28 @@
+[
+  {
+    "id": "note-faostat",
+    "title": "FAOSTAT 数据说明（自建摘要）",
+    "kind": "来源说明",
+    "sourceId": "faostat",
+    "origin": "self",
+    "body": "FAOSTAT 由联合国粮农组织统计司维护。FAO 官方页面说明，该库向 245 个以上国家和领土免费提供 1961 年至最近年份的粮食与农业统计资料，涵盖农作物、畜牧业与林业次级产业。页面还提供 API 开发者门户、批量下载与按国家/商品的指标视图。\n\n本段为本站依据官方页面整理的自建摘要，不是原文转载。",
+    "attribution": "整理自 FAO 统计资料页与 FAOSTAT 页面，核对日期 2026-12-02",
+    "updated": "2026-12-02",
+    "tags": [
+      "统计",
+      "FAO",
+      "来源说明"
+    ]
+  },
+  {
+    "id": "template-policy",
+    "title": "内容条目模板（待导入正文）",
+    "kind": "技术指导意见",
+    "sourceId": "natesc",
+    "origin": "source",
+    "body": "",
+    "attribution": "",
+    "updated": "2026-12-02",
+    "tags": []
+  }
+]

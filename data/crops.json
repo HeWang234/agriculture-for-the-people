@@ -1,0 +1,115 @@
+[
+  {
+    "id": "rice",
+    "name": "水稻",
+    "aliases": [
+      "稻"
+    ],
+    "status": "draft",
+    "fields": {
+      "sowing": "",
+      "density": "",
+      "water": "",
+      "fertilizer": "",
+      "pest": "",
+      "harvest": "",
+      "region": ""
+    },
+    "evidence": {
+      "sowing": ""
+    },
+    "linkedSources": [
+      "agri-cn",
+      "natesc",
+      "faostat"
+    ],
+    "note": "骨架条目，农艺参数待补录。"
+  },
+  {
+    "id": "wheat",
+    "name": "小麦",
+    "aliases": [],
+    "status": "draft",
+    "fields": {
+      "sowing": "",
+      "density": "",
+      "water": "",
+      "fertilizer": "",
+      "pest": "",
+      "harvest": "",
+      "region": ""
+    },
+    "evidence": {},
+    "linkedSources": [
+      "agri-cn",
+      "natesc",
+      "faostat"
+    ],
+    "note": "骨架条目，农艺参数待补录。"
+  },
+  {
+    "id": "maize",
+    "name": "玉米",
+    "aliases": [],
+    "status": "draft",
+    "fields": {
+      "sowing": "",
+      "density": "",
+      "water": "",
+      "fertilizer": "",
+      "pest": "",
+      "harvest": "",
+      "region": ""
+    },
+    "evidence": {},
+    "linkedSources": [
+      "agri-cn",
+      "natesc",
+      "faostat"
+    ],
+    "note": "骨架条目，农艺参数待补录。"
+  },
+  {
+    "id": "soybean",
+    "name": "大豆",
+    "aliases": [],
+    "status": "draft",
+    "fields": {
+      "sowing": "",
+      "density": "",
+      "water": "",
+      "fertilizer": "",
+      "pest": "",
+      "harvest": "",
+      "region": ""
+    },
+    "evidence": {},
+    "linkedSources": [
+      "agri-cn",
+      "natesc",
+      "faostat"
+    ],
+    "note": "骨架条目，农艺参数待补录。"
+  },
+  {
+    "id": "rapeseed",
+    "name": "油菜",
+    "aliases": [],
+    "status": "draft",
+    "fields": {
+      "sowing": "",
+      "density": "",
+      "water": "",
+      "fertilizer": "",
+      "pest": "",
+      "harvest": "",
+      "region": ""
+    },
+    "evidence": {},
+    "linkedSources": [
+      "agri-cn",
+      "natesc"
+    ],
+    "note": "骨架条目，农艺参数待补录。"
+  }
+]

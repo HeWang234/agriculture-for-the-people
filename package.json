@@ -1,0 +1,12 @@
+{
+  "name": "agriculture-for-the-people",
+  "version": "0.1.0",
+  "private": true,
+  "description": "农业为了人民：带内容管理后端的农业信息站点，构建产物可部署到 GitHub Pages",
+  "scripts": {
+    "start": "node server.js",
+    "validate": "node validate.js",
+    "build": "node build.js",
+    "check": "node validate.js && node build.js"
+  }
+}

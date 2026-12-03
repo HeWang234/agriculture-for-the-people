@@ -1,0 +1,77 @@
+{
+  "title": "农业为了人民",
+  "subtitle": "农业信息分类索引与内容库",
+  "categories": [
+    {
+      "id": "policy",
+      "label": "政策与农技指导",
+      "desc": "政务门户、生产技术意见、行业标准"
+    },
+    {
+      "id": "stats",
+      "label": "统计数据与市场",
+      "desc": "产量、面积、价格、贸易等统计资料"
+    },
+    {
+      "id": "germplasm",
+      "label": "种质与品种资源",
+      "desc": "种质资源库、品种信息、遗传资源"
+    },
+    {
+      "id": "science",
+      "label": "科研数据与标准",
+      "desc": "科学数据集、作物本体与环境参数"
+    },
+    {
+      "id": "opensource",
+      "label": "开源项目与工具",
+      "desc": "数据集仓库、索引清单与农场软件"
+    }
+  ],
+  "contentKinds": [
+    "政策文件",
+    "技术指导意见",
+    "统计数据说明",
+    "种质与品种资料",
+    "作物百科",
+    "来源说明",
+    "其他"
+  ],
+  "cropFields": [
+    {
+      "key": "sowing",
+      "label": "播期与播种方式"
+    },
+    {
+      "key": "density",
+      "label": "密度与群体结构"
+    },
+    {
+      "key": "water",
+      "label": "水分管理"
+    },
+    {
+      "key": "fertilizer",
+      "label": "施肥"
+    },
+    {
+      "key": "pest",
+      "label": "病虫草害防控"
+    },
+    {
+      "key": "harvest",
+      "label": "收获与贮藏"
+    },
+    {
+      "key": "region",
+      "label": "适宜区域"
+    }
+  ],
+  "defaults": {
+    "theme": "light",
+    "density": "comfortable",
+    "onlyWithContent": false,
+    "showUnverified": true
+  },
+  "checkedDate": "2026-12-02"
+}

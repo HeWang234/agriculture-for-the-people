@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>农业为了人民</title>
+<meta name="description" content="农业信息分类索引与内容库">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">禾</span>
+      <div>
+        <h1 id="siteTitle">农业为了人民</h1>
+        <p id="siteSubtitle">农业信息分类索引与内容库</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <label class="search-box">
+        <span class="sr-only">搜索</span>
+        <input id="searchInput" type="search" placeholder="搜索来源、内容、作物…" autocomplete="off">
+      </label>
+      <button id="settingsToggle" class="btn" type="button">显示设置</button>
+    </div>
+  </div>
+  <div class="wrap tabs" role="tablist" aria-label="站点视图">
+    <button class="tab is-active" type="button" data-view="sources" role="tab" aria-selected="true">来源索引</button>
+    <button class="tab" type="button" data-view="content" role="tab" aria-selected="false">内容库</button>
+    <button class="tab" type="button" data-view="crops" role="tab" aria-selected="false">作物知识</button>
+    <button class="tab" type="button" data-view="about" role="tab" aria-selected="false">关于本站</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="view-sources" role="tabpanel">
+    <div class="toolbar">
+      <div id="categoryFilters" class="chips" aria-label="按分类筛选"></div>
+      <div id="stats" class="stats"></div>
+    </div>
+    <div id="sourceGrid" class="grid"></div>
+    <p id="emptyState" class="empty" hidden>没有匹配的来源。可调整搜索词、分类或显示设置。</p>
+  </section>
+
+  <section id="view-content" role="tabpanel" hidden>
+    <div class="toolbar">
+      <div id="contentFilters" class="chips" aria-label="按内容类型筛选"></div>
+      <div id="contentStats" class="stats"></div>
+    </div>
+    <div id="contentGrid" class="grid grid-wide"></div>
+    <p id="contentEmpty" class="empty" hidden>没有匹配的内容。正文可在管理后台补录。</p>
+  </section>
+
+  <section id="view-crops" role="tabpanel" hidden>
+    <div class="notice">
+      <strong>作物知识采用逐字段补录。</strong>
+      每个字段可附带依据说明；空白字段显示为「待补充」，不会自动填入未核实内容。
+    </div>
+    <div id="cropGrid" class="grid"></div>
+  </section>
+
+  <section id="view-about" role="tabpanel" hidden>
+    <div class="prose">
+      <h2>本站定位</h2>
+      <p>本站是<strong>农业信息分类索引 + 内容库 + 自建作物知识</strong>：收录各来源的入口与说明，存放已导入的正文内容，并按作物逐字段沉淀知识。内容由维护者通过管理后台持续补录。</p>
+
+      <h2>维护与发布流程</h2>
+      <ol>
+        <li>本地运行 <code>npm start</code>，在管理后台编辑内容、作物字段与站点配置，数据写入 <code>data/*.json</code>。</li>
+        <li>运行 <code>npm run check</code> 做数据校验并生成 <code>dist/</code> 静态产物。</li>
+        <li>提交到仓库的默认分支，GitHub Actions 自动执行校验、构建并发布到 GitHub Pages。</li>
+      </ol>
+      <p>公开站点只发布 <code>dist/</code> 中的前台文件；管理后台与数据文件不进入发布产物。</p>
+
+      <h2>技术构成</h2>
+      <ul>
+        <li>后端 <code>server.js</code>：Node 原生 http 模块，提供内容管理 API、动态数据脚本与静态服务，零外部依赖。</li>
+        <li>共享层 <code>core.js</code>：数据读写、原子写入与备份、统一校验、数据脚本序列化。</li>
+        <li>构建 <code>validate.js</code> / <code>build.js</code>：校验数据并编译静态产物。</li>
+        <li>前台 <code>index.html</code> / <code>app.js</code> / <code>styles.css</code>，管理后台 <code>admin.html</code> / <code>admin.js</code>。</li>
+        <li>工作流 <code>.github/workflows/deploy.yml</code>：GitHub Actions 构建与 Pages 发布。</li>
+      </ul>
+
+      <h2>内容规范</h2>
+      <p>每条内容记录标题、类型、关联来源、正文、署名与更新日期；每条作物字段可记录依据说明。这样后续扩充内容时，每一条都能回溯到明确的出处。来源的授权事宜由站方自行确认与留存，本站的数据结构只负责记录来源与备注。</p>
+
+      <p class="muted">数据核对日期：2026-12-02。页面中转载或整理的内容以各条目自带的署名为准。</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span id="footerTitle">农业为了人民 · 分类索引与内容库</span>
+    <span>由本地管理后台维护，经 GitHub Actions 发布</span>
+  </div>
+</footer>
+
+<aside id="settingsPanel" class="settings" hidden aria-label="显示设置">
+  <div class="settings-head">
+    <h2>显示设置</h2>
+    <button id="settingsClose" class="btn btn-ghost" type="button">关闭</button>
+  </div>
+  <label class="field">
+    <span>主题</span>
+    <select id="setTheme">
+      <option value="light">浅色</option>
+      <option value="dark">深色</option>
+    </select>
+  </label>
+  <label class="field">
+    <span>卡片密度</span>
+    <select id="setDensity">
+      <option value="comfortable">宽松</option>
+      <option value="compact">紧凑</option>
+    </select>
+  </label>
+  <label class="check">
+    <input id="setOnlyWithContent" type="checkbox">
+    <span>仅显示已收录正文的来源</span>
+  </label>
+  <label class="check">
+    <input id="setShowUnverified" type="checkbox">
+    <span>显示条款未核实的来源</span>
+  </label>
+  <div class="settings-foot">
+    <button id="setReset" class="btn btn-ghost" type="button">恢复默认</button>
+    <span class="muted">设置保存在本机浏览器</span>
+  </div>
+</aside>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
