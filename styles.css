@@ -173,6 +173,8 @@ body[data-density="compact"] .card-note { display: none; }
   border: 1px solid var(--border); border-radius: 8px;
 }
 .content-body.is-expanded { max-height: none; }
+/* 长文展开后占满整行，避免在窄列中阅读 */
+.grid-wide .content-card:has(.content-body.is-expanded) { grid-column: 1 / -1; }
 .toggle-body { align-self: flex-start; cursor: pointer; background: transparent; }
 .crop-evidence { font-size: 11px; color: var(--muted); padding: 2px 0 6px 10px; }
 
