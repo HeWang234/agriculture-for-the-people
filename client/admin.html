@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理后台 · 农业为了人民</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">禾</span>
+      <div>
+        <h1>管理后台</h1>
+        <p>农业为了人民 · 数据维护</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="authUser" class="muted" hidden></span>
+      <button id="logoutBtn" class="btn btn-ghost" type="button" hidden>退出登录</button>
+      <a class="btn" href="index.html">返回前台</a>
+    </div>
+  </div>
+  <div id="adminTabs" class="wrap tabs" role="tablist" aria-label="管理视图" hidden>
+    <button class="tab is-active" type="button" data-admin-view="content" role="tab">内容管理</button>
+    <button class="tab" type="button" data-admin-view="crops" role="tab">作物字段</button>
+    <button class="tab" type="button" data-admin-view="site" role="tab">站点配置</button>
+    <button class="tab" type="button" data-admin-view="ops" role="tab">构建与维护</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="statusBar" class="status">正在连接后端…</div>
+
+  <section id="loginPanel" class="panel login-panel" hidden>
+    <h2>登录</h2>
+    <form id="loginForm" class="admin-form">
+      <label class="field"><span>用户名</span><input id="loginUser" type="text" autocomplete="username"></label>
+      <label class="field"><span>密码</span><input id="loginPass" type="password" autocomplete="current-password"></label>
+      <div class="form-actions"><button id="loginSubmit" class="btn btn-primary" type="submit">登录</button></div>
+    </form>
+    <p class="muted">账号由服务端环境变量 <code>ADMIN_USER</code> 与 <code>ADMIN_PASSWORD</code>（或 <code>ADMIN_PASSWORD_HASH</code>）配置。登录状态以 HttpOnly Cookie 会话维持。</p>
+  </section>
+
+  <div id="adminBody" hidden>
+    <section id="admin-content">
+      <div class="admin-grid">
+        <div class="panel">
+          <h2>内容列表</h2>
+          <div id="contentList" class="admin-list"></div>
+          <button id="newContent" class="btn" type="button">新建条目</button>
+        </div>
+        <div class="panel">
+          <h2>编辑内容</h2>
+          <form id="contentForm" class="admin-form">
+            <label class="field"><span>ID（新建时必填，保存后不可改）</span><input id="fId" type="text" placeholder="例如 guide-wheat-2026"></label>
+            <label class="field"><span>标题</span><input id="fTitle" type="text"></label>
+            <label class="field"><span>类型</span><select id="fKind"></select></label>
+            <label class="field"><span>关联来源</span><select id="fSource"></select></label>
+            <label class="field"><span>内容属性</span>
+              <select id="fOrigin"><option value="source">来源内容</option><option value="self">本站整理</option></select>
+            </label>
+            <label class="field"><span>正文</span><textarea id="fBody" rows="10" placeholder="粘贴或撰写正文；留空表示待导入"></textarea></label>
+            <label class="field"><span>署名 / 出处说明</span><input id="fAttribution" type="text"></label>
+            <label class="field"><span>标签（用逗号分隔）</span><input id="fTags" type="text"></label>
+            <div class="form-actions">
+              <button id="saveContent" class="btn btn-primary" type="submit">保存</button>
+              <button id="deleteContent" class="btn btn-ghost" type="button">删除当前条目</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="admin-crops" hidden>
+      <div class="admin-grid">
+        <div class="panel">
+          <h2>作物</h2>
+          <div id="cropList" class="admin-list"></div>
+        </div>
+        <div class="panel">
+          <h2 id="cropEditorTitle">字段编辑</h2>
+          <div id="cropEditor"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="admin-site" hidden>
+      <div class="panel narrow">
+        <h2>站点配置</h2>
+        <form id="siteForm" class="admin-form">
+          <label class="field"><span>站点标题</span><input id="sTitle" type="text"></label>
+          <label class="field"><span>副标题</span><input id="sSubtitle" type="text"></label>
+          <p class="muted">分类、内容类型与作物字段定义在 <code>data/site.json</code> 中，可通过后端或直接编辑该文件。</p>
+          <div class="form-actions"><button class="btn btn-primary" type="submit">保存配置</button></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="admin-ops" hidden>
+      <div class="panel narrow">
+        <h2>构建与维护</h2>
+        <p>数据写入数据库（默认 H2 文件库 <code>data/agri-db.mv.db</code>，生产可切换 MySQL）。首次启动时由 <code>data/*.json</code> 种子导入。</p>
+        <div class="form-actions">
+          <button id="runBuild" class="btn btn-primary" type="button">校验并生成 dist/ 快照</button>
+          <button id="runHealth" class="btn" type="button">检查后端状态</button>
+        </div>
+        <h2>自有服务器部署</h2>
+        <ol class="prose">
+          <li>设置环境变量 <code>ADMIN_USER</code>、<code>ADMIN_PASSWORD</code>，并按需设置 <code>HOST</code>、<code>PORT</code>、<code>ALLOW_ORIGIN</code>；可复制 <code>.env.example</code> 为 <code>.env</code>。</li>
+          <li>用进程管理器（systemd）常驻运行 <code>java -jar server/target/agri-backend.jar</code>；需要 Java 8 及以上。</li>
+          <li>生产建议设置 <code>SPRING_PROFILES_ACTIVE=mysql</code> 并配置 <code>AGRI_DB_URL</code> 等连接信息，同时设 <code>SERVE_STATIC=none</code>。</li>
+          <li>用 Nginx 托管 <code>client/</code>，并把 <code>/api/</code> 反向代理到后端进程；此时 <code>apiBase</code> 保持为空字符串即可。</li>
+          <li>前后端分域名部署时，把前端来源填入 <code>ALLOW_ORIGIN</code>，并设置 <code>COOKIE_SAMESITE=None</code>（要求 HTTPS）。</li>
+        </ol>
+        <h2>GitHub Pages 发布</h2>
+        <ol class="prose">
+          <li>运行 <code>npm run check</code> 生成 <code>dist/</code> 静态快照；如需让 Pages 与数据库同步，先把数据导出回 <code>data/*.json</code> 并提交。</li>
+          <li>在仓库 Settings → Pages 中把来源设为 GitHub Actions。</li>
+          <li>工作流自动执行校验、构建与部署；线上页面读取快照，不依赖后端。</li>
+        </ol>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

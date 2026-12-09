@@ -1,0 +1,26 @@
+# MySQL / openGauss 生产 profile
+#
+# 用法：SPRING_PROFILES_ACTIVE=mysql java -jar agri-backend.jar
+# 连接信息通过环境变量或 .env 注入（见 .env.example）。
+#
+# 依赖：mysql-connector-java（pom.xml 中已声明）。
+# openGauss 兼容 PostgreSQL 协议，需要把驱动换成 openGauss JDBC 并把
+# driver-class-name 改为 org.opengauss.Driver、dialect 改为 PostgreSQLDialect。
+# 该组合本项目未实测（尚不确认），上线前请自行验证。
+
+spring:
+  datasource:
+    url: ${AGRI_DB_URL:jdbc:mysql://127.0.0.1:3306/agri?useUnicode=true&characterEncoding=utf8mb4&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${AGRI_DB_USERNAME:agri}
+    password: ${AGRI_DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+
+agri:
+  # 生产建议交给 Nginx 托管静态文件
+  static-mode: none

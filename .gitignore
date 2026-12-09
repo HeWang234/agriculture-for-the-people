@@ -1,5 +1,12 @@
 dist/
 node_modules/
 data/*.bak
+data/*.tmp
+# H2 文件库（本地默认数据源，由 data/*.json 种子导入生成）
+data/agri-db.mv.db
+data/agri-db.trace.db
+# Maven 构建产物
+server/target/
+.env
 .DS_Store
 *.log

@@ -1,12 +1,14 @@
 {
   "name": "agriculture-for-the-people",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "农业为了人民：带内容管理后端的农业信息站点，构建产物可部署到 GitHub Pages",
+  "description": "农业为了人民：前后端分离的农业信息站点。Spring Boot 后端提供 JSON API，前端可独立部署。",
   "scripts": {
-    "start": "node server.js",
-    "validate": "node validate.js",
-    "build": "node build.js",
-    "check": "node validate.js && node build.js"
+    "start": "cd server && mvn spring-boot:run",
+    "validate": "cd server && mvn -q spring-boot:run -Dspring-boot.run.arguments=--validate",
+    "build": "cd server && mvn -q spring-boot:run -Dspring-boot.run.arguments=--build",
+    "check": "npm run validate && npm run build",
+    "package": "cd server && mvn -B -DskipTests package",
+    "hash-password": "cd server && mvn -q spring-boot:run -Dspring-boot.run.arguments=--hash-password"
   }
 }

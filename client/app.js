@@ -1,11 +1,18 @@
 (function () {
   'use strict';
 
-  var DATA = window.AGRI_DATA || { site: {}, sources: [], crops: [], content: [] };
-  var SITE = DATA.site || {};
-  var SOURCES = DATA.sources || [];
-  var CROPS = DATA.crops || [];
-  var CONTENT = DATA.content || [];
+  /*
+   * 数据来源顺序：先请求后端 API，失败或超时则回退到构建期注入的 window.AGRI_DATA 快照。
+   * 因此同一份前端既能与后端同机部署，也能单独发布到 GitHub Pages。
+   */
+  var CONFIG = window.AGRI_CONFIG || {};
+  var API_BASE = String(CONFIG.apiBase || '').replace(/\/+$/, '');
+  var API_TIMEOUT = Number(CONFIG.apiTimeoutMs) > 0 ? Number(CONFIG.apiTimeoutMs) : 2500;
+
+  var SITE = {};
+  var SOURCES = [];
+  var CROPS = [];
+  var CONTENT = [];
   var CONFIG_KEYS = ['theme', 'density', 'onlyWithContent', 'showUnverified'];
   var STORE_KEY = 'agri4people.settings';
   var DEFAULTS = { theme: 'light', density: 'comfortable', onlyWithContent: false, showUnverified: true };
@@ -15,8 +22,30 @@
     category: 'all',
     contentKind: 'all',
     query: '',
-    config: loadConfig()
+    config: null
   };
+
+  function normalize(data) {
+    var d = data && typeof data === 'object' ? data : {};
+    return {
+      site: d.site && typeof d.site === 'object' ? d.site : {},
+      sources: Array.isArray(d.sources) ? d.sources : [],
+      crops: Array.isArray(d.crops) ? d.crops : [],
+      content: Array.isArray(d.content) ? d.content : []
+    };
+  }
+
+  function applyData(data) {
+    var normalized = normalize(data);
+    SITE = normalized.site;
+    SOURCES = normalized.sources;
+    CROPS = normalized.crops;
+    CONTENT = normalized.content;
+  }
+
+  function hasData() {
+    return Boolean(SOURCES.length || CROPS.length || CONTENT.length || SITE.title);
+  }
 
   function loadConfig() {
     var merged = {}, i, key;
@@ -173,10 +202,11 @@
   function renderSources() {
     var list = filteredSources();
     document.getElementById('sourceGrid').innerHTML = list.map(sourceCard).join('');
-    document.getElementById('emptyState').hidden = list.length !== 0;
+    var empty = document.getElementById('emptyState');
+    empty.hidden = list.length !== 0;
     if (!SOURCES.length) {
-      document.getElementById('emptyState').textContent = '数据未加载。请运行 npm start 后访问 http://127.0.0.1:4173/ ，或打开构建产物 dist/index.html。';
-      document.getElementById('emptyState').hidden = false;
+      empty.textContent = '暂无来源数据。';
+      empty.hidden = false;
     }
   }
 
@@ -290,8 +320,77 @@
     });
   }
 
-  bind();
-  applyConfig();
-  renderAll();
-  setView('sources');
+  function setNote(text) {
+    var note = document.getElementById('dataSourceNote');
+    if (note) note.textContent = text;
+    var about = document.getElementById('aboutDataSource');
+    if (about) about.textContent = text;
+  }
+
+  function hideLoading() {
+    var loading = document.getElementById('loadingState');
+    if (loading) loading.hidden = true;
+  }
+
+  function showLoadError() {
+    var loading = document.getElementById('loadingState');
+    if (loading) {
+      loading.hidden = false;
+      loading.textContent = '数据加载失败：无法访问后端 API（' + (API_BASE || '同源') +
+        '/api/data），也没有可用的静态快照。请确认后端已启动，或运行 npm run build 生成 dist/。';
+    }
+    setNote('数据来源：加载失败');
+  }
+
+  async function fetchApiData() {
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = null;
+    if (controller) timer = window.setTimeout(function () { controller.abort(); }, API_TIMEOUT);
+    try {
+      var options = { headers: { Accept: 'application/json' }, credentials: 'omit' };
+      if (controller) options.signal = controller.signal;
+      var res = await fetch(API_BASE + '/api/data', options);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var type = res.headers.get('content-type') || '';
+      if (type.indexOf('json') < 0) throw new Error('响应不是 JSON');
+      return await res.json();
+    } finally {
+      if (timer) window.clearTimeout(timer);
+    }
+  }
+
+  async function boot() {
+    var origin = 'none';
+    try {
+      var remote = await fetchApiData();
+      if (remote) { applyData(remote); origin = 'api'; }
+    } catch (e) { /* 请求失败：回退到静态快照 */ }
+
+    if (origin === 'none' && window.AGRI_DATA) {
+      applyData(window.AGRI_DATA);
+      origin = 'snapshot';
+    }
+
+    hideLoading();
+
+    if (origin === 'none' || !hasData()) {
+      applyData({});
+      state.config = loadConfig();
+      bind();
+      applyConfig();
+      renderAll();
+      setView('sources');
+      showLoadError();
+      return;
+    }
+
+    state.config = loadConfig();
+    bind();
+    applyConfig();
+    renderAll();
+    setView('sources');
+    setNote(origin === 'api' ? '数据来源：后端 API' : '数据来源：静态快照');
+  }
+
+  boot();
 }());

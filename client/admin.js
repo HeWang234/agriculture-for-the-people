@@ -1,8 +1,13 @@
 (function () {
   'use strict';
 
-  var TOKEN_KEY = 'agri4people.token';
-  var state = { data: null, editingContentId: null, editingCropId: null, token: '' };
+  /*
+   * 管理后台：所有请求都走后端 API，登录状态由 HttpOnly Cookie 会话维持，
+   * 前端不保存任何凭据。API 地址来自 config.js 的 apiBase。
+   */
+  var CONFIG = window.AGRI_CONFIG || {};
+  var API_BASE = String(CONFIG.apiBase || '').replace(/\/+$/, '');
+  var state = { data: null, editingContentId: null, editingCropId: null, user: null };
 
   function esc(value) {
     return String(value == null ? '' : value)
@@ -18,17 +23,45 @@
 
   async function api(method, path, body) {
     var headers = {};
-    if (state.token) headers['X-Admin-Token'] = state.token;
     if (body !== undefined) headers['Content-Type'] = 'application/json';
-    var res = await fetch(path, {
-      method: method,
-      headers: headers,
-      body: body === undefined ? undefined : JSON.stringify(body)
-    });
+    var res;
+    try {
+      res = await fetch(API_BASE + path, {
+        method: method,
+        headers: headers,
+        credentials: 'include',
+        body: body === undefined ? undefined : JSON.stringify(body)
+      });
+    } catch (e) {
+      throw new Error('无法连接后端 API（' + (API_BASE || '同源') + '）：' + e.message);
+    }
     var payload;
     try { payload = await res.json(); } catch (e) { payload = {}; }
+    if (res.status === 401 && path !== '/api/auth/login') showLogin();
     if (!res.ok) throw new Error(payload.error || ('请求失败：HTTP ' + res.status));
     return payload;
+  }
+
+  function showLogin(message) {
+    state.data = null;
+    state.user = null;
+    document.getElementById('loginPanel').hidden = false;
+    document.getElementById('adminBody').hidden = true;
+    document.getElementById('adminTabs').hidden = true;
+    document.getElementById('authUser').hidden = true;
+    document.getElementById('logoutBtn').hidden = true;
+    if (message) status(message, 'error');
+  }
+
+  function showBody(user) {
+    state.user = user;
+    document.getElementById('loginPanel').hidden = true;
+    document.getElementById('adminBody').hidden = false;
+    document.getElementById('adminTabs').hidden = false;
+    var label = document.getElementById('authUser');
+    label.textContent = '已登录：' + user;
+    label.hidden = false;
+    document.getElementById('logoutBtn').hidden = false;
   }
 
   function sourceName(id) {
@@ -138,16 +171,28 @@
   }
 
   function bind() {
-    var tokenInput = document.getElementById('tokenInput');
-    state.token = window.localStorage.getItem(TOKEN_KEY) || '';
-    tokenInput.value = state.token;
-    tokenInput.addEventListener('change', function (e) {
-      state.token = e.target.value.trim();
-      window.localStorage.setItem(TOKEN_KEY, state.token);
-      reload();
+    document.getElementById('loginForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var username = document.getElementById('loginUser').value.trim();
+      var password = document.getElementById('loginPass').value;
+      if (!username || !password) { status('请输入用户名与密码。', 'error'); return; }
+      try {
+        await api('POST', '/api/auth/login', { username: username, password: password });
+        document.getElementById('loginPass').value = '';
+        showBody(username);
+        setAdminView('content');
+        await reload();
+      } catch (err) {
+        status('登录失败：' + err.message, 'error');
+      }
     });
 
-    document.querySelector('.tabs').addEventListener('click', function (e) {
+    document.getElementById('logoutBtn').addEventListener('click', async function () {
+      try { await api('POST', '/api/auth/logout', {}); } catch (e) { /* 即使请求失败也切回登录页 */ }
+      showLogin('已退出登录。');
+    });
+
+    document.getElementById('adminTabs').addEventListener('click', function (e) {
       var tab = e.target.closest('[data-admin-view]');
       if (tab) setAdminView(tab.getAttribute('data-admin-view'));
     });
@@ -252,12 +297,32 @@
     document.getElementById('runHealth').addEventListener('click', async function () {
       try {
         var health = await api('GET', '/api/health');
-        status('后端正常：Node ' + health.node + '，写接口保护 ' +
-          (health.writeProtected ? '已启用令牌' : '仅本机') + '。', 'ok');
+        status('后端正常：Java ' + (health.java || health.node) + '，认证模式 ' +
+          (health.authMode === 'session' ? '账号密码登录' : '仅本机回环（未配置账号）') +
+          '，静态托管 ' + health.staticMode + '。', 'ok');
       } catch (err) { status('检查失败：' + err.message, 'error'); }
     });
   }
 
-  bind();
-  reload();
+  async function init() {
+    bind();
+    try {
+      var session = await api('GET', '/api/auth/session');
+      if (session.authenticated) {
+        showBody(session.user);
+        setAdminView('content');
+        await reload();
+      } else if (session.authMode === 'loopback') {
+        showBody('本机（未配置账号）');
+        setAdminView('content');
+        await reload();
+      } else {
+        showLogin('请登录后继续。');
+      }
+    } catch (e) {
+      showLogin('连接后端失败：' + e.message);
+    }
+  }
+
+  init();
 }());

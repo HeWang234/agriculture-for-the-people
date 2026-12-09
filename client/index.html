@@ -34,6 +34,8 @@
 </header>
 
 <main class="wrap">
+  <p id="loadingState" class="empty">正在加载数据…</p>
+
   <section id="view-sources" role="tabpanel">
     <div class="toolbar">
       <div id="categoryFilters" class="chips" aria-label="按分类筛选"></div>
@@ -67,20 +69,26 @@
       <h2>本站定位</h2>
       <p>本站是<strong>农业信息分类索引 + 内容库 + 自建作物知识</strong>：收录各来源的入口与说明，存放已导入的正文内容，并按作物逐字段沉淀知识。内容由维护者通过管理后台持续补录。</p>
 
+      <h2>数据来源</h2>
+      <p>本站前端按以下顺序取数：先请求后端 <code>/api/data</code>；请求失败或超时则回退到构建期生成的
+      <code>data.js</code> 静态快照。因此同一份前端既能与后端同机部署（始终读实时数据），也能单独发布到
+      GitHub Pages（读快照）。当前页面使用的是：<span id="aboutDataSource">加载中…</span>。</p>
+
       <h2>维护与发布流程</h2>
       <ol>
-        <li>本地运行 <code>npm start</code>，在管理后台编辑内容、作物字段与站点配置，数据写入 <code>data/*.json</code>。</li>
-        <li>运行 <code>npm run check</code> 做数据校验并生成 <code>dist/</code> 静态产物。</li>
-        <li>提交到仓库的默认分支，GitHub Actions 自动执行校验、构建并发布到 GitHub Pages。</li>
+        <li>在服务器或本地运行后端（<code>npm start</code>，等价于 <code>cd server && mvn spring-boot:run</code>），打开 <code>/admin.html</code> 登录后编辑内容、作物字段与站点配置，数据写入数据库。</li>
+        <li>自有服务器部署：前端直接读取后端 API，改完数据刷新页面即生效，无需构建。</li>
+        <li>GitHub Pages 发布：运行 <code>npm run check</code> 校验数据并生成 <code>dist/</code> 静态快照，提交到默认分支后由 GitHub Actions 自动校验、构建并发布。</li>
       </ol>
-      <p>公开站点只发布 <code>dist/</code> 中的前台文件；管理后台与数据文件不进入发布产物。</p>
+      <p>发布产物只包含前台文件；管理后台、后端代码与数据文件都不进入 <code>dist/</code>。</p>
 
       <h2>技术构成</h2>
       <ul>
-        <li>后端 <code>server.js</code>：Node 原生 http 模块，提供内容管理 API、动态数据脚本与静态服务，零外部依赖。</li>
-        <li>共享层 <code>core.js</code>：数据读写、原子写入与备份、统一校验、数据脚本序列化。</li>
-        <li>构建 <code>validate.js</code> / <code>build.js</code>：校验数据并编译静态产物。</li>
-        <li>前台 <code>index.html</code> / <code>app.js</code> / <code>styles.css</code>，管理后台 <code>admin.html</code> / <code>admin.js</code>。</li>
+        <li>后端 <code>server/</code>：Spring Boot 2.7.18（Java 8+），只提供 JSON API；数据访问用 Spring Data JPA。</li>
+        <li>认证 <code>server/src/main/java/com/agri/auth/</code>：账号密码登录 + 服务端会话（HttpOnly Cookie），写接口需登录；密码用 PBKDF2-HMAC-SHA256 存储。</li>
+        <li>数据层：默认 H2 文件库（<code>data/agri-db.mv.db</code>），启动时由 <code>data/*.json</code> 种子导入；生产可切换 MySQL（<code>SPRING_PROFILES_ACTIVE=mysql</code>）。</li>
+        <li>校验与构建：<code>--validate</code> / <code>--build</code> 命令行入口，校验数据并编译静态快照。</li>
+        <li>前端 <code>client/</code>：前台 <code>index.html</code> / <code>app.js</code> / <code>styles.css</code> / <code>config.js</code>，管理后台 <code>admin.html</code> / <code>admin.js</code>。</li>
         <li>工作流 <code>.github/workflows/deploy.yml</code>：GitHub Actions 构建与 Pages 发布。</li>
       </ul>
 
@@ -101,7 +109,7 @@
 <footer class="site-footer">
   <div class="wrap">
     <span id="footerTitle">农业为了人民 · 分类索引与内容库</span>
-    <span>由本地管理后台维护，经 GitHub Actions 发布</span>
+    <span>由管理后台维护 · <span id="dataSourceNote">数据加载中…</span></span>
   </div>
 </footer>
 
@@ -138,7 +146,8 @@
   </div>
 </aside>
 
-<script src="data.js"></script>
+<script src="config.js"></script>
+<!-- AGRI_DATA_SNAPSHOT -->
 <script src="app.js"></script>
 </body>
 </html>

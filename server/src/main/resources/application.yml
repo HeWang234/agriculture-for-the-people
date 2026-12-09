@@ -1,0 +1,67 @@
+server:
+  address: 127.0.0.1
+  port: 4173
+  # 关闭 Spring 默认的 /error 白页，统一走 ApiExceptionHandler 返回 JSON
+  error:
+    whitelabel:
+      enabled: false
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: agriculture-for-the-people
+  # 默认 profile：H2 文件库，本机零配置即可运行
+  datasource:
+    # 注意：H2 2.x 不允许 AUTO_SERVER=TRUE 与 DB_CLOSE_ON_EXIT=FALSE 同时出现（会抛
+    # JdbcSQLFeatureNotSupportedException）。单进程部署不需要 AUTO_SERVER，故只保留后者。
+    url: jdbc:h2:file:${agri.root}/data/agri-db;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      # 表结构由 JPA 自动维护；生产建议改用 Flyway 做版本化迁移
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+  h2:
+    console:
+      # 仅本机开发用；生产请关闭
+      enabled: false
+  jackson:
+    # 前端依赖字段顺序稳定，序列化时按声明顺序输出
+    serialization:
+      indent-output: false
+    default-property-inclusion: always
+
+agri:
+  # client = 托管 client/ 源码目录；dist = 托管构建快照；none = 只提供 API
+  static-mode: client
+  max-body-bytes: 1048576
+  admin:
+    user: ""
+    password: ""
+    password-hash: ""
+  session:
+    ttl-hours: 12
+    cookie-same-site: Lax
+    cookie-secure: false
+    cookie-name: agri_sid
+  cors:
+    allow-origin: ""
+  rate-limit:
+    max-fails: 8
+    window-minutes: 15
+
+logging:
+  level:
+    root: INFO
+    com.agri: INFO

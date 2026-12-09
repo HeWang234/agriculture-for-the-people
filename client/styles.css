@@ -220,3 +220,7 @@ body[data-density="compact"] .card-note { display: none; }
   .field-row { grid-template-columns: 1fr; }
   .grid-wide { grid-template-columns: 1fr; }
 }
+
+.login-panel { max-width: 420px; margin: 0 auto; }
+.login-panel h2 { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
+.login-panel .muted { margin: 14px 0 0; }
